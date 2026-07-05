@@ -9,8 +9,14 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import RedirectResponse
 import os
+import sys
 from pathlib import Path
-from .backend import routers, database
+
+if __package__ in {None, ""}:
+    sys.path.append(str(Path(__file__).resolve().parent))
+    from backend import routers, database
+else:
+    from .backend import routers, database
 
 # Initialize web host
 app = FastAPI(
@@ -19,7 +25,8 @@ app = FastAPI(
 )
 
 # Initialize database with sample data if empty
-database.init_database()
+if os.getenv("SKIP_DB_INIT") != "1":
+    database.init_database()
 
 # Mount the static files directory for serving the frontend
 current_dir = Path(__file__).parent
